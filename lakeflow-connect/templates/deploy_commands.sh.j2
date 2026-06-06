@@ -1,0 +1,39 @@
+# Deployment Commands
+# Generated from configuration file
+
+# Step 1: Validate the bundle configuration
+databricks bundle validate
+
+# Step 2: Deploy the bundle to your workspace
+databricks bundle deploy
+
+{%- for pipeline in pipelines %}
+{%- if pipeline.gateway is defined and pipeline.gateway.enabled %}
+
+# Step 3.{{ loop.index }}.a: Start the gateway pipeline for {{ pipeline.name }}
+databricks bundle run {{ pipeline.name }}_gateway
+{%- endif %}
+{%- if pipeline.ingestion.enabled %}
+
+# Step 3.{{ loop.index }}: Start the pipeline for {{ pipeline.name }}
+databricks bundle run {{ pipeline.name }}_pipeline
+{%- endif %}
+{%- endfor %}
+
+# ===================================================
+# Alternative: View pipeline status
+# ===================================================
+
+# Check pipeline status:
+{%- for pipeline in pipelines %}
+{%- if pipeline.ingestion.enabled %}
+# databricks pipelines get <PIPELINE_ID_{{ pipeline.name }}>
+{%- endif %}
+{%- endfor %}
+
+# View pipeline logs:
+{%- for pipeline in pipelines %}
+{%- if pipeline.ingestion.enabled %}
+# databricks pipelines logs <PIPELINE_ID_{{ pipeline.name }}>
+{%- endif %}
+{%- endfor %}

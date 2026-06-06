@@ -1,0 +1,44 @@
+# MySQL Example Configuration
+# Example: Ingesting data from MySQL database
+
+bundle:
+  name: mysql_lakeflow
+
+unity_catalog:
+  default_catalog: analytics
+  staging_schema: lakeflow_staging
+  logs_schema: lakeflow_logs
+
+pipelines:
+  - name: wordpress_mysql
+    connection_id: ef123456-7890-1234-abcd-567890abcdef  # Replace with your connection UUID
+    connection_name: wordpress_mysql_conn
+    connection_type: mysql
+    
+    gateway:
+      enabled: true
+      storage_catalog: analytics
+      storage_schema: lakeflow_staging
+      storage_name: wordpress_gateway_storage
+      target_schema: lakeflow_staging
+    
+    ingestion:
+      enabled: true
+      catalog: analytics
+      schema: lakeflow_logs
+      
+      destinations:
+        - source_schema: wordpress
+          source_table: wp_posts
+          destination_catalog: analytics
+          destination_schema: raw_content
+        
+        - source_schema: wordpress
+          source_table: wp_users
+          destination_catalog: analytics
+          destination_schema: raw_users
+        
+        - source_schema: wordpress
+          source_table: wp_comments
+          destination_catalog: analytics
+          destination_schema: raw_engagement

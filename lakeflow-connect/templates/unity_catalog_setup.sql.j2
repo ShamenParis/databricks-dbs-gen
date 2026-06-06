@@ -1,0 +1,41 @@
+# Unity Catalog Resource Definitions
+# Generated from configuration file
+# Use this to create required catalogs and schemas before deploying pipelines
+
+{%- set catalogs = [] %}
+{%- set schemas = [] %}
+
+{%- for pipeline in pipelines %}
+  {%- if pipeline.gateway is defined and pipeline.gateway.enabled %}
+    {%- set _ = catalogs.append(pipeline.gateway.storage_catalog) %}
+    {%- set _ = schemas.append((pipeline.gateway.storage_catalog, pipeline.gateway.storage_schema)) %}
+    {%- set _ = schemas.append((pipeline.gateway.storage_catalog, pipeline.gateway.target_schema)) %}
+  {%- endif %}
+  {%- if pipeline.ingestion.enabled %}
+    {%- set _ = catalogs.append(pipeline.ingestion.catalog) %}
+    {%- set _ = schemas.append((pipeline.ingestion.catalog, pipeline.ingestion.schema)) %}
+    {%- for dest in pipeline.ingestion.destinations %}
+      {%- set _ = catalogs.append(dest.destination_catalog) %}
+      {%- set _ = schemas.append((dest.destination_catalog, dest.destination_schema)) %}
+    {%- endfor %}
+  {%- endif %}
+{%- endfor %}
+
+# Required Catalogs
+{%- for catalog in catalogs | unique | sort %}
+# CREATE CATALOG IF NOT EXISTS {{ catalog }};
+{%- endfor %}
+
+# Required Schemas
+{%- for catalog, schema in schemas | unique | sort %}
+# CREATE SCHEMA IF NOT EXISTS {{ catalog }}.{{ schema }};
+{%- endfor %}
+
+# SQL Commands to create all required catalogs and schemas:
+{%- for catalog in catalogs | unique | sort %}
+CREATE CATALOG IF NOT EXISTS {{ catalog }};
+{%- endfor %}
+
+{%- for catalog, schema in schemas | unique | sort %}
+CREATE SCHEMA IF NOT EXISTS {{ catalog }}.{{ schema }};
+{%- endfor %}

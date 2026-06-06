@@ -1,0 +1,41 @@
+# Lakeflow Connect Pipeline Configuration Schema
+# This file describes the structure of the configuration file
+
+# Global settings for the Databricks bundle
+bundle:
+  name: string                    # Bundle name (e.g., "lakeflow_pipelines")
+  
+# Unity Catalog settings
+unity_catalog:
+  default_catalog: string         # Default catalog name (e.g., "dev")
+  staging_schema: string          # Schema for gateway staging (e.g., "lakeflow_staging")
+  logs_schema: string             # Schema for pipeline logs (e.g., "lakeflow_logs")
+  
+# List of pipelines to generate
+pipelines:
+  - name: string                  # Unique pipeline name
+    connection_id: string         # Unity Catalog connection UUID (for gateway)
+    connection_name: string       # Human-readable connection name (for ingestion)
+    connection_type: string       # Type: sqlserver, postgresql, mysql, oracle, etc.
+    
+    # Gateway configuration
+    gateway:
+      enabled: boolean            # Whether to create a gateway pipeline
+      storage_catalog: string     # Catalog for gateway storage
+      storage_schema: string      # Schema for gateway storage
+      storage_name: string        # Name for gateway storage
+      target_schema: string       # Target schema for staging
+    
+    # Ingestion configuration
+    ingestion:
+      enabled: boolean            # Whether to create an ingestion pipeline
+      catalog: string             # Catalog for event logs
+      schema: string              # Schema for event logs
+      
+      # Multi-destination mappings
+      destinations:
+        - source_schema: string   # Source schema in the database
+          source_table: string    # Source table name
+          destination_catalog: string  # Target catalog in Unity Catalog
+          destination_schema: string   # Target schema in Unity Catalog
+          destination_table: string    # Optional: Override table name (defaults to source_table)

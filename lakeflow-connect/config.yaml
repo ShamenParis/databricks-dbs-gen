@@ -1,0 +1,117 @@
+# Lakeflow Connect Pipeline Configuration
+# Multi-destination pipeline pattern - route source tables to different destinations
+# Fill in your specific values and run: python generate_pipeline.py
+
+bundle:
+  name: lakeflow_pipelines
+
+unity_catalog:
+  default_catalog: dev
+  staging_schema: lakeflow_staging
+  logs_schema: lakeflow_logs
+
+# Define your pipelines here
+pipelines:
+  # Example: SQL Server AdventureWorks Multi-Destination Pipeline
+  - name: adventureworks
+    connection_name: lakeflow-connect-source              # Databricks connection name
+    connection_type: sqlserver                            # Source type: sqlserver, postgres, mysql, oracle, etc.
+    source_database: soruce                               # Source database name
+    
+    ingestion:
+      enabled: true
+      catalog: dev                                         # Default catalog (can be overridden per destination)
+      schema: lakeflow_staging                            # Default schema (can be overridden per destination)
+      
+      # Multi-destination routing: Each source table can go to different destinations
+      destinations:
+        # Example 1: Customer data to bronze layer
+        - source_schema: SalesLT
+          source_table: Customer
+          destination_catalog: dev
+          destination_schema: bronze_sales                # Route to bronze_sales schema
+          destination_table: customer                     # Lowercase table name
+          primary_keys:
+            - CustomerID
+          cursor_columns:
+            - ModifiedDate
+        
+        # Example 2: Product data to bronze layer
+        - source_schema: SalesLT
+          source_table: Product
+          destination_catalog: dev
+          destination_schema: bronze_sales                # Same bronze_sales schema
+          destination_table: product
+          primary_keys:
+            - ProductID
+          cursor_columns:
+            - ModifiedDate
+        
+        # Example 3: Address data to different schema (reference data)
+        - source_schema: SalesLT
+          source_table: Address
+          destination_catalog: dev
+          destination_schema: bronze_reference            # Different schema for reference data
+          destination_table: address
+          primary_keys:
+            - AddressID
+          cursor_columns:
+            - ModifiedDate
+        
+        # Example 4: ProductCategory to reference layer (optional cursor_columns)
+        - source_schema: SalesLT
+          source_table: ProductCategory
+          destination_catalog: dev
+          destination_schema: bronze_reference
+          destination_table: product_category
+          primary_keys:
+            - ProductCategoryID
+          # No cursor_columns = full refresh each time
+        
+        # Example 5: Multiple destinations for same source (if needed)
+        # Uncomment to create archive copy
+        - source_schema: SalesLT
+          source_table: Customer
+          destination_catalog: dev
+          destination_schema: raw_customers
+          destination_table: customer_archive
+          primary_keys:
+            - CustomerID
+        
+        # Add more source tables here
+        # - source_schema: SalesLT
+        #   source_table: SalesOrderHeader
+        #   destination_catalog: dev
+        #   destination_schema: bronze_sales
+        #   destination_table: sales_order_header
+        #   primary_keys:
+        #     - SalesOrderID
+        #   cursor_columns:
+        #     - ModifiedDate
+
+  # Example: Add more pipelines for other connections/sources
+  # - name: postgres_pipeline
+  #   connection_name: postgres-connection
+  #   connection_type: postgres
+  #   source_database: production
+  #   ingestion:
+  #     enabled: true
+  #     catalog: dev
+  #     schema: staging
+  #     destinations:
+  #       - source_schema: public
+  #         source_table: users
+  #         destination_catalog: dev
+  #         destination_schema: bronze_users
+  #         destination_table: users
+  #         primary_keys:
+  #           - user_id
+  #       - source_schema: public
+  #         source_table: orders
+  #         destination_catalog: dev
+  #         destination_schema: bronze_orders
+  #         destination_table: orders
+  #         primary_keys:
+  #           - order_id
+  #         cursor_columns:
+  #           - updated_at

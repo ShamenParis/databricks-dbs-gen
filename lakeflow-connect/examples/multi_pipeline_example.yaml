@@ -1,0 +1,98 @@
+# Multi-Pipeline Example Configuration
+# Example: Multiple pipelines for different data sources
+
+bundle:
+  name: enterprise_lakeflow
+
+unity_catalog:
+  default_catalog: enterprise
+  staging_schema: lakeflow_staging
+  logs_schema: lakeflow_logs
+
+pipelines:
+  # Pipeline 1: SQL Server CRM
+  - name: crm_sqlserver
+    connection_id: 11111111-1111-1111-1111-111111111111  # Replace with your connection UUID
+    connection_name: crm_sqlserver_conn
+    connection_type: sqlserver
+    
+    gateway:
+      enabled: true
+      storage_catalog: enterprise
+      storage_schema: lakeflow_staging
+      storage_name: crm_gateway_storage
+      target_schema: lakeflow_staging
+    
+    ingestion:
+      enabled: true
+      catalog: enterprise
+      schema: lakeflow_logs
+      
+      destinations:
+        - source_schema: dbo
+          source_table: Customers
+          destination_catalog: enterprise
+          destination_schema: crm_raw
+        
+        - source_schema: dbo
+          source_table: Opportunities
+          destination_catalog: enterprise
+          destination_schema: crm_raw
+
+  # Pipeline 2: PostgreSQL ERP
+  - name: erp_postgres
+    connection_id: 22222222-2222-2222-2222-222222222222  # Replace with your connection UUID
+    connection_name: erp_postgres_conn
+    connection_type: postgresql
+    
+    gateway:
+      enabled: true
+      storage_catalog: enterprise
+      storage_schema: lakeflow_staging
+      storage_name: erp_gateway_storage
+      target_schema: lakeflow_staging
+    
+    ingestion:
+      enabled: true
+      catalog: enterprise
+      schema: lakeflow_logs
+      
+      destinations:
+        - source_schema: public
+          source_table: invoices
+          destination_catalog: enterprise
+          destination_schema: erp_raw
+        
+        - source_schema: public
+          source_table: purchase_orders
+          destination_catalog: enterprise
+          destination_schema: erp_raw
+
+  # Pipeline 3: MySQL Marketing
+  - name: marketing_mysql
+    connection_id: 33333333-3333-3333-3333-333333333333  # Replace with your connection UUID
+    connection_name: marketing_mysql_conn
+    connection_type: mysql
+    
+    gateway:
+      enabled: true
+      storage_catalog: enterprise
+      storage_schema: lakeflow_staging
+      storage_name: marketing_gateway_storage
+      target_schema: lakeflow_staging
+    
+    ingestion:
+      enabled: true
+      catalog: enterprise
+      schema: lakeflow_logs
+      
+      destinations:
+        - source_schema: marketing
+          source_table: campaigns
+          destination_catalog: enterprise
+          destination_schema: marketing_raw
+        
+        - source_schema: marketing
+          source_table: leads
+          destination_catalog: enterprise
+          destination_schema: marketing_raw

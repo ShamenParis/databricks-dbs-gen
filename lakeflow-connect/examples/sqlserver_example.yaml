@@ -1,0 +1,49 @@
+# SQL Server Example Configuration
+# Example: Ingesting data from SQL Server AdventureWorks database
+
+bundle:
+  name: sqlserver_lakeflow
+
+unity_catalog:
+  default_catalog: dev
+  staging_schema: lakeflow_staging
+  logs_schema: lakeflow_logs
+
+pipelines:
+  - name: adventureworks
+    connection_id: 1234abcd-1234-5678-abcd-1234567890ab  # Replace with your connection UUID
+    connection_name: adventureworks_sql_conn
+    connection_type: sqlserver
+    
+    gateway:
+      enabled: true
+      storage_catalog: dev
+      storage_schema: lakeflow_staging
+      storage_name: advworks_gateway_storage
+      target_schema: lakeflow_staging
+    
+    ingestion:
+      enabled: true
+      catalog: dev
+      schema: lakeflow_logs
+      
+      destinations:
+        - source_schema: SalesLT
+          source_table: Customer
+          destination_catalog: dev
+          destination_schema: raw_customers
+        
+        - source_schema: SalesLT
+          source_table: Product
+          destination_catalog: dev
+          destination_schema: raw_products
+        
+        - source_schema: SalesLT
+          source_table: SalesOrderHeader
+          destination_catalog: dev
+          destination_schema: raw_orders
+        
+        - source_schema: SalesLT
+          source_table: SalesOrderDetail
+          destination_catalog: dev
+          destination_schema: raw_orders

@@ -1,0 +1,89 @@
+# .gitignore for Lakeflow Connect Pipeline Generator
+
+# ==========================================
+# SECURITY - DO NOT COMMIT CREDENTIALS
+# ==========================================
+# Databricks authentication files (contain tokens/credentials)
+.databrickscfg
+.databricks/
+*.token
+*.credentials
+
+# Environment files (may contain secrets)
+.env
+.env.local
+.env.*.local
+*.secret
+secrets.*
+
+# Configuration backups (may contain connection strings)
+config.yaml.bak
+config.yaml.backup
+*.backup
+*_backup.yaml
+
+# Personal access tokens
+token.txt
+pat.txt
+credentials.txt
+
+# Generated files
+generated/
+*.generated.*
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+
+# Virtual Environments
+env/
+venv/
+.venv/
+ENV/
+env.bak/
+venv.bak/
+virtualenv/
+.virtualenv/
+.pyenv/
+pythonenv/
+
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Configuration (if contains sensitive data)
+# Uncomment the line below if your config.yaml contains secrets like passwords
+# config.yaml
+
+# Databricks bundle (may be generated with workspace-specific values)
+databricks.yml
+
+# Logs
+*.log
+
+# OS
+Thumbs.db
+.DS_Store

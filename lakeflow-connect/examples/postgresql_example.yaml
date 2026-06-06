@@ -1,0 +1,49 @@
+# PostgreSQL Example Configuration
+# Example: Ingesting data from PostgreSQL database
+
+bundle:
+  name: postgresql_lakeflow
+
+unity_catalog:
+  default_catalog: prod
+  staging_schema: lakeflow_staging
+  logs_schema: lakeflow_logs
+
+pipelines:
+  - name: ecommerce_postgres
+    connection_id: abcd1234-5678-9012-abcd-1234567890ef  # Replace with your connection UUID
+    connection_name: ecommerce_postgres_conn
+    connection_type: postgresql
+    
+    gateway:
+      enabled: true
+      storage_catalog: prod
+      storage_schema: lakeflow_staging
+      storage_name: ecommerce_gateway_storage
+      target_schema: lakeflow_staging
+    
+    ingestion:
+      enabled: true
+      catalog: prod
+      schema: lakeflow_logs
+      
+      destinations:
+        - source_schema: public
+          source_table: users
+          destination_catalog: prod
+          destination_schema: bronze_users
+        
+        - source_schema: public
+          source_table: orders
+          destination_catalog: prod
+          destination_schema: bronze_orders
+        
+        - source_schema: public
+          source_table: products
+          destination_catalog: prod
+          destination_schema: bronze_products
+        
+        - source_schema: analytics
+          source_table: customer_metrics
+          destination_catalog: prod
+          destination_schema: bronze_analytics

@@ -1,0 +1,14 @@
+# Python Dependencies for Lakeflow Connect Pipeline Generator
+
+# Core dependencies
+PyYAML>=6.0.1
+Jinja2>=3.1.2
+
+# Databricks SDK (required for get_connection_id.py)
+databricks-sdk>=0.20.0
+
+# Optional: For enhanced YAML support
+ruamel.yaml>=0.17.0
+
+# Optional: For validation
+jsonschema>=4.17.0
